@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Beyond the Screen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Bodoni:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F1EA; --paper:#FFFFFF; --fg:#111111; --muted:#5B5650; --line:#1111111f;
+    --accent:#D6246E; --pink:#F4A8C6; --sand:#D8C8B6; --sand2:#E9DFD2;
+    --serif:'Libre Bodoni', Georgia, serif; --sans:'Public Sans', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;min-width:0}
+  html{scroll-behavior:smooth;scroll-padding-top:96px}
+  body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:17px;line-height:1.6;overflow-x:clip}
+  a{color:inherit;text-decoration:none}
+  .skip{position:absolute;left:-999px;top:8px;background:var(--fg);color:#fff;padding:8px 14px;z-index:100}
+  .skip:focus{left:8px}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+  .kicker{font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+  .meta{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+
+  /* TOP BAR + MASTHEAD NAV (design A) */
+  .topbar{border-bottom:1px solid var(--line);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .topbar .wrap{display:flex;justify-content:space-between;gap:16px;padding-top:10px;padding-bottom:10px}
+  header.nav{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:2px solid var(--fg)}
+  .nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;height:76px}
+  .logo{font-family:var(--serif);font-weight:700;font-size:28px;letter-spacing:-.02em;white-space:nowrap}
+  .logo em{color:var(--accent)}
+  .nav ul{list-style:none;display:flex;gap:4px}
+  .nav ul a{white-space:nowrap;display:block;padding:10px 14px;font-weight:600;font-size:15px;position:relative}
+  .nav ul a::after{content:"";position:absolute;left:14px;right:14px;bottom:4px;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left;transition:transform .25s ease}
+  .nav ul a:hover::after,.nav ul a.on::after{transform:scaleX(1)}
+  .badge{display:inline-flex;align-items:center;padding:11px 18px;background:var(--fg);color:#fff;font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+
+  /* HERO: one centred headline, two lines of text */
+  .hero{padding:clamp(32px,5vh,56px) 0 0;text-align:center}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(40px,5vw,76px);line-height:1;letter-spacing:-.035em;margin:0 auto 14px;text-wrap:balance}
+  h1 em{color:var(--accent)}
+  .tagline{font-family:var(--serif);font-style:italic;font-size:clamp(21px,2vw,28px);line-height:1.2;color:var(--accent);margin-bottom:8px}
+  .lede{color:#2a2724;max-width:74ch;margin:0 auto;text-wrap:balance}
+
+  /* PORTRAIT PLACEHOLDERS — set img in the women list below to swap in real photos */
+  /* One shared portrait style: sand backdrop, pink halo, black-and-white cut-out on top.
+     Best with background-removed PNGs (transparent), cropped head-and-shoulders. */
+  .ph{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--sand2) 0 62%,var(--sand) 62%)}
+  .ph::before{content:"";position:absolute;left:50%;top:14%;width:74%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:var(--pink)}
+  .ph::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#0000 0 3px,#1111110a 3px 4px);pointer-events:none}
+  .ph img{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:96%;height:94%;object-fit:contain;object-position:bottom center;filter:drop-shadow(0 8px 16px #11111133)}
+  .ph svg.sil{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:84%;height:auto;fill:#151515}
+  .ph .cap{position:absolute;left:10px;top:10px;z-index:1;background:var(--paper);color:var(--fg);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:5px 8px;display:flex;gap:6px;align-items:center}
+  .ph .cap svg{width:12px;height:12px}
+  @media (hover:hover){.card:hover .ph::before{background:var(--accent);transition:background .3s}}
+
+  .women{padding:clamp(28px,4vh,44px) 0 0}
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .6s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+  h2{font-family:var(--serif);font-weight:400;font-size:clamp(38px,5vw,64px);letter-spacing:-.03em;line-height:1;margin-top:10px}
+  h2 em{color:var(--accent)}
+
+  /* THE WOMEN: one row, name under each photo */
+  .wide{max-width:1440px}
+  .row{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:28px 20px}
+  .card{--n:7;flex:0 0 calc((100% - (var(--n) - 1)*20px)/var(--n));-webkit-tap-highlight-color:transparent;touch-action:manipulation;display:block;text-align:center;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+  .card .ph{aspect-ratio:4/5;margin-bottom:12px;transition:transform .3s ease}
+  .card .plus{position:absolute;right:0;bottom:0;z-index:1;width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:var(--fg);color:#fff;transition:background .25s}
+  .card h3{font-family:var(--serif);font-size:20px;font-weight:600;line-height:1.15;border-top:2px solid var(--fg);padding-top:10px;text-wrap:balance}
+  .card .arch{display:block;font-family:var(--serif);font-style:italic;font-size:15px;line-height:1.3;color:var(--accent);margin-top:4px;text-wrap:balance}
+  .card:active .ph{transform:scale(.98)}
+  @media (hover:hover){.card:hover .ph{transform:translateY(-4px)}.card:hover h3{color:var(--accent)}.card:hover .plus{background:var(--accent)}}
+
+  /* POP-UP */
+  dialog.pop{position:relative;border:2px solid var(--fg);padding:0;background:var(--bg);color:var(--fg);width:min(1080px,calc(100% - 32px));max-height:calc(100dvh - 32px);margin:auto;overflow:hidden;box-shadow:12px 12px 0 var(--fg)}
+  dialog.pop::backdrop{background:rgba(17,17,17,.72)}
+  dialog.pop[open]{animation:popin .28s ease-out}
+  @keyframes popin{from{opacity:0;transform:translateY(16px) scale(.98)}}
+  .pop .in{display:grid;grid-template-columns:5fr 7fr;height:min(740px,calc(100dvh - 36px))}
+  .pop .ph{border-right:2px solid var(--fg)}
+  @media (min-width:761px){.pop .ph::before{top:auto;bottom:0;margin-bottom:34%;width:80%}}
+  .pop .body{overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none;padding:40px 44px 0;display:flex;flex-direction:column}
+  .pop .n{font-family:var(--serif);font-size:44px;line-height:1;color:var(--accent);margin-bottom:10px}
+  .pop h2{margin:6px 0;font-size:clamp(34px,4vw,52px);padding-right:24px}
+  .pop .arch{font-family:var(--serif);font-style:italic;font-size:23px;line-height:1.25;color:var(--accent)}
+  .pop .story{border-top:1px solid var(--line);margin-top:18px;padding:18px 0 24px;color:#2a2724}
+  .pop .story p+p{margin-top:14px}
+  .pop .ctrl{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;margin-top:auto;padding:14px 0 18px}
+  .pop .ctrl button,.pop .x{font:inherit;font-weight:700;font-size:14px;cursor:pointer;min-height:44px;padding:10px 16px;border:2px solid var(--fg);background:var(--paper);color:var(--fg)}
+  .pop .ctrl button:hover,.pop .x:hover{background:var(--fg);color:#fff}
+  .pop .ctrl .s{display:none}
+  .pop .x{position:absolute;top:14px;right:14px;width:44px;padding:0;display:flex;align-items:center;justify-content:center;z-index:2}
+
+  /* WHICH WOMAN ARE YOU? */
+  .which{text-align:center;padding:clamp(36px,5vh,56px) 0 clamp(48px,7vh,80px)}
+  .which h2{margin:0 0 14px;font-size:clamp(34px,4.2vw,60px)}
+  .which p{max-width:74ch;margin:0 auto;font-size:18px;text-wrap:balance}
+
+  footer{background:var(--fg);color:var(--bg);padding:48px 0;font-size:14px}
+  footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+  footer .logo em{color:var(--pink)}
+
+  @media (max-width:1020px){
+    .card{--n:4}
+    .badge{display:none}
+  }
+  @media (max-width:760px){
+    body{font-size:16px}
+    .topbar{font-size:11px;letter-spacing:.08em;line-height:1.5}
+    .topbar .wrap{flex-direction:column;align-items:center;gap:0;padding-top:8px;padding-bottom:8px}
+    .wrap{padding:0 20px}
+    .nav .wrap{height:60px;gap:8px}
+    .logo{font-size:21px}
+    .nav ul a{padding:10px 4px;font-size:14px}
+    .nav ul a::after{left:4px;right:4px}
+    .nav ul li:not(.keep){display:none}
+    html{scroll-padding-top:76px}
+    .row{gap:26px 14px}
+    .card{--n:2;flex-basis:calc((100% - 14px)/2)}
+    .card h3{font-size:19px}
+    .which p{font-size:17px}
+    footer .wrap{flex-direction:column;align-items:flex-start}
+    dialog.pop{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border:0;box-shadow:none}
+    dialog.pop[open]{animation:sheet .3s ease-out}
+    @keyframes sheet{from{transform:translateY(40px);opacity:0}}
+    .pop .in{display:block;height:100dvh;overflow-y:auto;overscroll-behavior:contain}
+    .pop .ph{height:42dvh;border-right:0;border-bottom:2px solid var(--fg)}
+    .pop .ph::before{width:auto;height:82%}
+    .pop .body{overflow:visible;padding:22px 20px 0}
+    .pop .arch{font-size:20px}
+    .pop .ctrl{padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+    .pop .ctrl button{flex:1}
+    .pop .ctrl .s{display:inline}.pop .ctrl .l{display:none}
+    .pop .ctrl{gap:68px}
+    .pop .x{top:auto;right:auto;left:calc(50% - 22px);bottom:calc(14px + env(safe-area-inset-bottom))}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="topbar"><div class="wrap"><span>Kyrene Anika V. Gonzaga</span><span>Gender Development and Media</span></div></div>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a href="#home" class="logo">Beyond <em>the Screen.</em></a>
+    <nav aria-label="Primary">
+      <ul>
+        <li><a href="#home">Home</a></li>
+        <li class="keep"><a href="#women">Meet the Women</a></li>
+        <li><a href="#which">Which Woman Are You?</a></li>
+      </ul>
+    </nav>
+    <span class="badge">Finals Project</span>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="home">
+    <div class="wrap">
+      <h1>She is more than the <em>role</em> she plays.</h1>
+      <p class="tagline">There is no single way to be a woman.</p>
+      <p class="lede">Television gives us characters. But behind every character is a story about identity, expectations, power, and what it means to be a woman.</p>
+    </div>
+  </section>
+
+  <section id="women" class="women" aria-label="Meet the women">
+    <div class="wrap wide"><div class="row" id="grid"></div></div>
+  </section>
+
+  <section id="which" class="which">
+    <div class="wrap">
+      <h2>Which woman are <em>you?</em></h2>
+      <p>However you choose to live, wherever you are in life, and whoever you are becoming, you are worthy of taking up space, being heard, and being unapologetically yourself. You do not owe the world a version of womanhood that makes it comfortable.</p>
+    </div>
+  </section>
+
+</main>
+
+<dialog class="pop" id="pop" aria-labelledby="popName">
+  <button class="x" id="popX" aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="in" id="popIn"></div>
+</dialog>
+
+<footer><div class="wrap"><span class="logo">Beyond <em>the Screen.</em></span><span>A Gender &amp; Development class project</span></div></footer>
+
+
+<script>
+{
+  // Text comes from the Gendevweb doc. Each story is three paragraphs.
+  const women=[
+    {"name": "Cristina Yang", "show": "Grey’s Anatomy", "arch": "The Ambitious Woman", "img": "images/cristina.png", "story": ["Cristina Yang was never afraid of wanting more. More knowledge, more opportunities, more achievements. In a world that often tells women to soften their ambitions, make room for others, and measure success through marriage or motherhood, Cristina refused to make herself smaller. She knew who she was, what she wanted, and how hard she was willing to work for it. And she never believed she had to apologize for that.", "But Cristina’s story is about more than being ambitious. It exposes the double standards women face in spaces where they are expected to be exceptional, yet are often criticized for being too assertive, too competitive, or too focused on their careers. Her determination is sometimes mistaken for coldness, her confidence for arrogance, and her independence for selfishness. It raises an important question: Why is a woman’s ambition so often treated as a flaw rather than a strength?", "Cristina reminds us that there is no single definition of a fulfilled woman. Not every woman dreams of marriage. Not every woman wants motherhood. And no woman should have to sacrifice her aspirations just to make her choices acceptable to society. A woman does not have to want what the world expects of her to have a life worth celebrating."]},
+    {"name": "Sabrina Spellman", "show": "Chilling Adventures of Sabrina", "arch": "The Rebellious Woman", "img": "images/sabrina.png", "story": ["Sabrina Spellman lives in a world where power has always belonged to those who make the rules. From the moment she is expected to surrender her freedom to tradition, she faces a choice: become the woman everyone wants her to be, or become the woman she chooses to be. Sabrina chooses herself. She refuses to inherit beliefs without questioning them and refuses to mistake obedience for destiny.", "Her story reflects a reality many women know too well: a woman who questions authority is often called rebellious, difficult, or out of line. Yet when she challenges the systems that limit her, she reveals just how deeply those systems depend on her silence. Sabrina’s defiance is not simply an act of rebellion; it is a fight for autonomy—the right to make decisions about her own life.", "Because a woman’s freedom should never be conditional on her obedience. She does not owe the world a quieter version of herself just to be accepted. Sabrina reminds us that sometimes, changing the story begins with refusing to follow the one written for you."]},
+    {"name": "Gabrielle Solis", "show": "Desperate Housewives", "arch": "The Woman Behind the Image", "img": "images/gabrielle.png", "story": ["Gabrielle Solis seems to have everything society tells a woman to want: beauty, wealth, admiration, and a seemingly perfect life. But beneath the polished image is a woman constantly negotiating her worth in a world that has taught her to measure it through appearance, status, and the approval of others. Gabrielle’s story exposes the pressure placed on women to be desirable, flawless, and endlessly admired.", "Yet she is more than the image she presents. She is flawed, complicated, ambitious, and often misunderstood. Her character challenges us to look beyond the assumptions we make about women based on how they look or the lives they appear to lead. A woman’s beauty should never be the most interesting thing about her.", "Gabrielle reminds us that women are not decorations, trophies, or ideals to be admired from a distance. They are people with desires, contradictions, and stories that deserve to be seen. There is always more to a woman than what the world sees on the surface."]},
+    {"name": "Eleven (Jane Hopper)", "show": "Stranger Things", "arch": "The Girl Finding Her Identity", "img": "images/eleven.png", "story": ["Eleven’s journey is one of learning who she is in a world that rarely makes sense. Having grown up isolated from ordinary life, she enters a world filled with unfamiliar people, emotions, relationships, and choices. She does not always know where she belongs or who she is supposed to become. And perhaps that is what makes her story so human: she is figuring it out, one experience at a time.", "Her story reflects a part of womanhood we do not talk about enough: the uncertainty of becoming yourself. Women are often expected to have their identities figured out, to know what they want, where they belong, and who they should be. But growth is rarely that certain. Sometimes, finding yourself means making mistakes, changing your mind, losing your way, and allowing yourself to begin again.", "You do not have to know who you are to deserve the space to become. Eleven reminds us that being lost does not mean being broken, and uncertainty does not mean failure. There is strength in discovering yourself at your own pace, even when you do not yet know where the journey will lead."]},
+    {"name": "Lorelai Gilmore", "show": "Gilmore Girls", "arch": "The Mother Who Is Still Learning", "img": "images/lorelai.png", "story": ["Lorelai Gilmore reminds us that becoming a mother does not mean having life figured out. She raises her daughter while still trying to understand herself, make sense of her choices, and navigate a world she is learning to live in, too. She makes mistakes, gets things wrong, and sometimes struggles to find the right answers. But beneath it all is a woman doing her best with what she knows at the time.", "We often forget that our mothers had dreams before they became mothers. That they had fears, uncertainties, and versions of themselves they were still discovering. We expect them to know better simply because they are older, to always be right because they are parents, and to have all the answers because we look to them for guidance. But age does not make anyone immune to mistakes, and motherhood does not mean the end of becoming.", "Our mothers are living for the first time, too. They are allowed to make mistakes, change, grow, and figure things out along the way. Lorelai reminds us that behind every mother is a woman who is still learning how to live—and she deserves the same grace we hope to receive ourselves."]},
+    {"name": "Gloria Delgado-Pritchett", "show": "Modern Family", "arch": "The Woman of Many Identities", "img": "images/gloria.png", "story": ["Gloria Delgado-Pritchett is often defined by what makes her different: her accent, her appearance, her culture, and the assumptions people make about where she comes from. But Gloria refuses to be reduced to any of these things. She is a mother, a wife, a daughter, an immigrant, and a woman with a voice that refuses to be ignored. She carries every part of her identity with pride, even in rooms where she is misunderstood or underestimated.", "Her story reflects the experience of women who constantly find themselves having to explain who they are just to be accepted. Immigrant women, in particular, are often expected to adapt, assimilate, and make themselves easier for others to understand. But why should belonging require someone to become less of who they are? Gloria challenges the idea that fitting in means blending in.", "You should never have to make yourself smaller, quieter, or less yourself to deserve a place in the room. Your accent is not a flaw. Your roots are not something to outgrow. Your culture is not something to hide. Gloria reminds us that identity is not a barrier to belonging—it is something worth bringing proudly wherever life takes you."]},
+    {"name": "Annalise Keating", "show": "How to Get Away with Murder", "arch": "The Woman Who Has to Prove Herself Twice", "img": "images/annalise.png", "story": ["Annalise Keating is brilliant, commanding, fearless, and undeniably deserving of every room she walks into. She has the intelligence, experience, and accomplishments to stand among the best. Yet her story reveals an uncomfortable truth: being qualified is not always enough when the world has already decided to question your worth. As a Black woman in a position of power, Annalise is constantly forced to prove that she belongs, often having to work twice as hard just to receive the recognition others are given without question.", "She is expected to be exceptional but never intimidating, confident but never aggressive, authoritative but never difficult. And perhaps most unfairly, she is rarely afforded the freedom to be vulnerable. The moment she shows weakness, it risks becoming the very thing people use to discredit her. While men can be respected despite their imperfections, women like Annalise are often made to feel that one mistake can undo everything they have worked for.", "A woman should not have to be twice as good just to be considered equally deserving. And she should not have to be perfect just to be respected. Annalise reminds us that women do not need to earn their right to belong over and over again. They deserve the seat, the title, the authority, and the space—not because they have proven themselves endlessly, but because their worth was never supposed to be up for debate."]}
+  ];
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ph=(w,extra='')=>`<div class="ph"><img src="${esc(w.img)}" alt="${esc(w.name)}">${extra}</div>`;
+  const plus='<span class="plus"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>';
+  const num=i=>String(i+1).padStart(2,'0');
+  const grid=document.getElementById('grid');
+  grid.innerHTML=women.map((w,i)=>`
+    <button class="card" data-i="${i}" aria-haspopup="dialog">
+      ${ph(w,plus)}
+      <h3>${esc(w.name)}</h3>
+      <span class="arch">${esc(w.arch)}</span>
+    </button>`).join('');
+
+  const pop=document.getElementById('pop'),popIn=document.getElementById('popIn');
+  let cur=0,opener=null;
+  function show(i){
+    cur=(i+women.length)%women.length;const w=women[cur];
+    popIn.innerHTML=`${ph(w)}
+      <div class="body" tabindex="0" role="region" aria-labelledby="popName">
+        <div class="n">${num(cur)}</div>
+        <span class="meta show">${esc(w.show)}</span>
+        <h2 id="popName">${esc(w.name)}</h2>
+        <span class="arch">${esc(w.arch)}</span>
+        <div class="story">${w.story.map(t=>`<p>${esc(t)}</p>`).join('')}</div>
+        <div class="ctrl"><button id="prev" aria-label="Previous character">← <span class="s">Previous</span><span class="l">${esc(women[(cur+women.length-1)%women.length].name)}</span></button><button id="next" aria-label="Next character"><span class="s">Next</span><span class="l">${esc(women[(cur+1)%women.length].name)}</span> →</button></div>
+      </div>`;
+    document.getElementById('prev').onclick=()=>{show(cur-1);document.getElementById('prev').focus()};
+    document.getElementById('next').onclick=()=>{show(cur+1);document.getElementById('next').focus()};
+    popIn.scrollTop=0;
+  }
+  grid.addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;opener=b;show(+b.dataset.i);pop.showModal();document.body.style.overflow='hidden';document.getElementById('popX').focus();document.querySelector('.pop .body').scrollTop=0});
+  document.getElementById('popX').onclick=()=>pop.close();
+  pop.addEventListener('click',e=>{if(e.target===pop)pop.close()});
+  pop.addEventListener('keydown',e=>{if(e.key==='ArrowRight')show(cur+1);if(e.key==='ArrowLeft')show(cur-1)});
+  pop.addEventListener('close',()=>{document.body.style.overflow='';if(opener)opener.focus({preventScroll:true})});
+  let sx=null,sy=0;
+  pop.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+  pop.addEventListener('touchend',e=>{if(sx===null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>2*Math.abs(dy))show(cur+(dx<0?1:-1));sx=null});
+
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const items=[...grid.querySelectorAll('.card'),document.querySelector('.which .wrap')];
+    items.forEach((el,i)=>{el.classList.add('reveal');el.style.transitionDelay=(i%7)*60+'ms'});
+    const ro=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');ro.unobserve(e.target)}}));
+    items.forEach(el=>ro.observe(el));
+  }
+}
+</script>
+</body>
+</html>
